@@ -8,16 +8,26 @@ every run. Writes the line to /output/entry.txt and prints it.
 
 import os
 
+MAX_CHARS = 140
+
 FORECAST = (
     "In Drizzlewick: light rain, 14\u00b0C, umbrellas up, spirits up, "
     "and the 7:42 bus is only three minutes late, which counts as early here."
 )
 
 
+def validate(text: str) -> None:
+    # Explicit checks, not assert: asserts vanish under python -O, so the
+    # 1-140 char gate must hold no matter how the entry is run.
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"forecast must be 1-{MAX_CHARS} characters, got {len(text)}")
+    if not text.strip():
+        raise ValueError("forecast must not be only whitespace")
+
+
 def main() -> None:
     text = FORECAST
-    assert 1 <= len(text) <= 140, "forecast must be 1-140 characters"
-    assert text.strip(), "forecast must not be only whitespace"
+    validate(text)
     try:
         out_dir = "/output"
         os.makedirs(out_dir, exist_ok=True)
